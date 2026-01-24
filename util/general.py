@@ -6,6 +6,7 @@ import time
 import shutil
 import hashlib
 import torch
+import stat
 
 
 # -------------------------------文件与文件夹相关--------------------------
@@ -36,9 +37,18 @@ def del_file(filepath):
     if os.path.exists(filepath):
         print(f"\t RM： {filepath}.")
         if os.path.isdir(filepath):
-            shutil.rmtree(filepath)
+            try:
+                shutil.rmtree(filepath, onerror=lambda func, path, exc_info: (os.chmod(path, stat.S_IWRITE), func(path)))
+            except Exception as e:
+                print(f"Error removing directory {filepath}: {e}")
         else:
-            os.remove(filepath)
+            try:
+                os.remove(filepath)
+            except PermissionError:
+                os.chmod(filepath, stat.S_IWRITE)
+                os.remove(filepath)
+            except Exception as e:
+                print(f"Error removing file {filepath}: {e}")
 
 
 def copy_file(src, dst):

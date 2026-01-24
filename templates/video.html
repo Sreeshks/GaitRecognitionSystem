@@ -1,140 +1,148 @@
 {% extends 'layout.html' %}
 
-
 {% block body %}
-    <div class="row p-0 m-0">
+<!-- Add margin top to account for fixed navbar -->
+<div style="margin-top: 60px;"></div>
 
-        <div class="col-6 mt-5">
-            <div class="table-responsive border border-warning" style="padding: 10px 10px 10px 10px;">
-                <div>
-                    <!-- video trigger modal -->
-                    <img class="img-responsive img-thumbnail" data-toggle="modal" data-target="#modal-video" width="500" height="320"  src="{{ url_for('web.video_feed') }}">
-                    <!-- Modal -->
-                    <div class="modal fade" id="modal-video" tabindex="-1" aria-labelledby="videoModalLabel" aria-hidden="true">
-                            <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title" id="videoModalLabel">Video</h5>
-                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                            <span aria-hidden="true">&times;</span>
-                                        </button>
-                                    </div>
-                                    <div class="modal-content p-3">
-                                        <img src="{{ url_for('web.video_feed') }}" class="img-fluid">
-                                    </div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
-                                    </div>
-                                </div>
-                            </div>
-                    </div>
-                </div>
-                <div>
-                    <h5 class="text-center p-1 mt-2 mb-3 bg-danger text-white">Gait Recognition Results</h5>
-                    <strong id="gaitResult" >Waiting for the result of Gait Recognition Server...</strong>
-                    <div class="d-flex justify-content-center">
-                        <div id="spinner1" class="spinner-border text-dark my-2" role="status" aria-hidden="true" style="display: block;"></div>
-                    </div>
-                </div>
-                <div>
-                    <button class="btn btn-primary mt-3" type="button" data-toggle="collapse" data-target="#collapse-silhouette" aria-expanded="true" aria-controls="collapseExample">
-                        Silhouettes
-                    </button>
-                    <button class="btn btn-primary mt-3 ml-2" type="button" data-toggle="collapse" data-target="#collapse-image" aria-expanded="false" aria-controls="collapseExample2">
-                        Alpha Images
-                    </button>
+<div class="row">
+    <!-- Left Column: Video Feed & Controls -->
+    <div class="col-lg-6 mb-4">
+        <div class="card-custom h-100">
+            <h3 class="mb-4">Live Analysis</h3>
+
+            <!-- Video Preview with Modal Trigger -->
+            <div class="mb-4 position-relative rounded overflow-hidden shadow-sm group">
+                <img class="img-fluid w-100" style="cursor: pointer; transition: transform 0.3s;" data-toggle="modal"
+                    data-target="#modal-video" src="{{ url_for('web.video_feed') }}" alt="Video Feed">
+                <div class="position-absolute w-100 h-100 d-flex align-items-center justify-content-center"
+                    style="top: 0; left: 0; background: rgba(0,0,0,0.3); opacity: 0; transition: opacity 0.3s; pointer-events: none;">
+                    <span class="text-white font-weight-bold">Click to Expand</span>
                 </div>
             </div>
-        </div>
 
-        <div class="col-6 mt-5">
-            <div class="table-responsive border border-warning" style="padding: 10px 10px 10px 10px;">
-                <h5 class="text-center p-1 mb-1 bg-success text-white">Rank-6 of Gait Similarity Probability</h5>
-                <table id="table" class="table text-center table-striped table-dark table-bordered">
+            <!-- Video Modal -->
+            <div class="modal fade" id="modal-video" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Live Feed</h5>
+                            <button type="button" class="close" data-dismiss="modal">&times;</button>
+                        </div>
+                        <div class="modal-body p-0">
+                            <img src="{{ url_for('web.video_feed') }}" class="img-fluid w-100">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Section -->
+            <div class="mb-4">
+                <h5 class="text-muted-small text-uppercase mb-2">Status</h5>
+                <div class="d-flex align-items-center mb-3">
+                    <div id="spinner1" class="spinner-border text-primary mr-3" role="status"></div>
+                    <strong id="gaitResult" class="text-primary">Processing video stream...</strong>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary" type="button" data-toggle="collapse" data-target="#collapse-silhouette">
+                    Show Silhouettes
+                </button>
+                <button class="btn btn-outline-primary ml-2" type="button" data-toggle="collapse"
+                    data-target="#collapse-image">
+                    Show Alpha
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Results Table -->
+    <div class="col-lg-6 mb-4">
+        <div class="card-custom h-100">
+            <h3 class="mb-4">Recognition Results</h3>
+            <div class="table-responsive table-custom">
+                <table id="table" class="table table-hover mb-0">
                     <thead>
                         <tr>
-                            <th scope="col">Rank</th>
-                            <th scope="col">Name</th>
-                            <th scope="col">Vid</th>
-                            <th scope="col">Dist</th>
-                            <th scope="col"><i>Prob</i><sub>(<i>simi</i>)</sub> (%)</th>
+                            <th>Rank</th>
+                            <th>Name</th>
+                            <th>Video ID</th>
+                            <th>Distance</th>
+                            <th>Confidence</th>
                         </tr>
                     </thead>
                     <tbody id="tbody">
+                        <!-- Populated by JS -->
                     </tbody>
                 </table>
-                <div class="d-flex justify-content-center mb-2">
-                    <div id="spinner2" class="spinner-border text-dark my-2" role="status" aria-hidden="true" style="display: block;"></div>
-                </div>
+
+            </div>
+            <div class="d-flex justify-content-center mt-4">
+                <div id="spinner2" class="spinner-border text-primary" role="status"></div>
             </div>
         </div>
-
     </div>
+</div>
 
-    <div class="row p-0 m-0">
+<!-- Collapsible Sections -->
+<div class="row">
+    <div class="col-12">
+        <div class="collapse multi-collapse mb-4" id="collapse-silhouette">
+            <div class="card-custom">
+                <h4 class="mb-3">Extracted Silhouettes</h4>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for cut_image_path in cut_images %}
+                    <img class="img-thumbnail m-1" data-toggle="modal" data-target="#modal-silhouette-{{loop.index}}"
+                        width="100" height="100" src="{{cut_image_path}}" style="object-fit: cover;">
 
-        <div class="collapse multi-collapse" id="collapse-silhouette">
-            <div class="col-12 mt-4 mb-2">
-               <div class="border border-warning mx-auto" style="padding: 10px 10px 10px 10px;">
-                   {% for cut_image_path in cut_images %}
-                        <!-- img trigger modal -->
-                        <img class="img-responsive img-thumbnail m-1" data-toggle="modal" data-target="#modal-silhouette-{{loop.index}}" width="120" height="120" src={{cut_image_path}} alt="">
-                        <!-- Modal -->
-                        <div class="modal fade" id="modal-silhouette-{{loop.index}}" tabindex="-1" aria-labelledby="silhouetteModalLabel" aria-hidden="true">
-                            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title" id="silhouetteModalLabel">{{cut_image_path.split('/')[-1]}}</h5>
-                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                            <span aria-hidden="true">&times;</span>
-                                        </button>
-                                    </div>
-                                    <div class="modal-content p-3">
-                                        <img src={{cut_image_path}} class="img-fluid">
-                                    </div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
-                                    </div>
+                    <!-- Modal -->
+                    <div class="modal fade" id="modal-silhouette-{{loop.index}}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Silhouette Frame</h5>
+                                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                </div>
+                                <div class="modal-body text-center">
+                                    <img src="{{cut_image_path}}" class="img-fluid">
                                 </div>
                             </div>
                         </div>
-                   {% endfor %}
+                    </div>
+                    {% endfor %}
                 </div>
             </div>
         </div>
 
-        <div class="collapse multi-collapse" id="collapse-image">
-            <div class="col-12 mt-4 mb-2">
-               <div class="border border-warning mx-auto" style="padding: 10px 10px 10px 10px;">
-                   {% for image_path in images %}
-                        <!-- img trigger modal -->
-                        <img class="img-responsive img-thumbnail m-1" data-toggle="modal" data-target="#modal-image-{{loop.index}}" width="120" height="120" src={{image_path}} alt="">
-                        <!-- Modal -->
-                        <div class="modal fade" id="modal-image-{{loop.index}}" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
-                            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title" id="imageModalLabel">{{image_path.split('/')[-1]}}</h5>
-                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                            <span aria-hidden="true">&times;</span>
-                                        </button>
-                                    </div>
-                                    <div class="modal-content p-3">
-                                        <img src={{image_path}} class="img-fluid">
-                                    </div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
-                                    </div>
+        <div class="collapse multi-collapse mb-4" id="collapse-image">
+            <div class="card-custom">
+                <h4 class="mb-3">Alpha Channel Images</h4>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for image_path in images %}
+                    <img class="img-thumbnail m-1" data-toggle="modal" data-target="#modal-image-{{loop.index}}"
+                        width="100" height="100" src="{{image_path}}" style="object-fit: cover;">
+
+                    <!-- Modal -->
+                    <div class="modal fade" id="modal-image-{{loop.index}}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Original Frame</h5>
+                                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                </div>
+                                <div class="modal-body text-center">
+                                    <img src="{{image_path}}" class="img-fluid">
                                 </div>
                             </div>
                         </div>
-                   {% endfor %}
+                    </div>
+                    {% endfor %}
                 </div>
             </div>
         </div>
-
     </div>
+</div>
 
-    <script type="text/javascript" src="/static/js/gait_recognition.js"></script>
+<script type="text/javascript" src="/static/js/gait_recognition.js"></script>
 {% endblock %}
-

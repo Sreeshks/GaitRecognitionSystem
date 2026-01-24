@@ -90,6 +90,8 @@ def upload_file():
 
     except Exception as error:
         print(error)
+        flash(f"An error occurred: {str(error)}", 'error')
+        return redirect(url_for('web.index'))
 
 @web.route('/recognition', methods=['GET', 'POST'])
 def gait_recognition():

@@ -1,15 +1,18 @@
-<div style="margin-top: 20px;">
+<div class="mt-4">
     <form action="/recognition" method="post" enctype="multipart/form-data">
         <div class="form-group">
-            <label for="recFile">Recognition Video File</label>
+            <label for="recFile">Probe Video</label>
             <div class="custom-file">
-                <input type="file" class="custom-file-input" id="recFile" name="recFile" accept="video/*" oninput="updateLab(this.value, 'recLab')">
-                <label id="recLab" class="custom-file-label" for="recFile">Choose Video File</label>
+                <input type="file" class="custom-file-input" id="recFile" name="recFile" accept="video/*"
+                    oninput="updateLab(this.value, 'recLab')" required>
+                <label id="recLab" class="custom-file-label" for="recFile">Select Video...</label>
             </div>
-            <small id="fileHelp" class="form-text text-muted">Video processing takes a while, please be patient!</small>
+            <small class="form-text text-muted">Upload a video to identify the person.</small>
         </div>
 
-        <button type="submit" class="btn btn-primary">Start Recognition</button>
+        <button type="submit" class="btn btn-primary btn-block py-2 mt-4 font-weight-bold">
+            Start Identification
+        </button>
     </form>
 </div>
 
